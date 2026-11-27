@@ -1,0 +1,148 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:shoogeek/data/shoe_data.dart';
+import 'package:shoogeek/data/shoe_model.dart';
+import 'package:shoogeek/screens/product_pages/product_detail_screen.dart';
+import 'package:shoogeek/screens/product_pages/cart_page.dart';
+
+class ProductListScreen extends StatelessWidget {
+  const ProductListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final shoes = ShoeData.shoes;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            const Icon(
+            Icons.directions_run_rounded,
+            color: Colors.deepOrange,
+            size: 30,
+            ),
+            const SizedBox(width: 10),
+            const Text(
+            "Shoogeek",
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.5,
+              color: Colors.black,
+            ),
+            ),
+            const SizedBox(width: 50, ),
+            Text("my cart", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),),
+            IconButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => CartPage())),
+              icon: const Icon(Icons.shopping_cart, color: Colors.black,))
+            ]
+      ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      body: GridView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: shoes.length,
+        gridDelegate:
+            const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 15,
+          mainAxisSpacing: 12,
+          childAspectRatio: 0.65,
+        ),
+        itemBuilder: (context, index) {
+          final Shoe shoe = shoes[index];
+
+          return GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      ProductDetailsScreen(shoe: shoe),
+                ),
+              );
+            },
+            child: Card(
+              elevation: 1,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      color: const Color(0xFFF5F5F5),
+                      child: Image.network(
+                        shoe.image,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) =>
+                            const Icon(Icons.image),
+                      ),
+                    ),
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          shoe.brand,
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          shoe.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          "₱${shoe.finalPrice.toStringAsFixed(2)}",
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.star,
+                              color: Colors.amber,
+                              size: 15,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              shoe.rating.toString(),
+                              style: const TextStyle(
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
