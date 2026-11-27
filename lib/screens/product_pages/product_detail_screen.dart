@@ -39,6 +39,7 @@ class _ProductDetailsScreenState
       await CustomerDb.instance.addToCart(
         shoeId: widget.shoe.id,
         selectedSize: selectedSize!,
+        selectedColor: selectedColor!,
         quantity: quantity,
       );
 

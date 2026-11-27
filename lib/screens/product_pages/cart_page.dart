@@ -80,6 +80,7 @@ class _CartPageState extends State<CartPage> {
       await CustomerDb.instance.updateQuantity(
         shoeId: item.shoe.id,
         selectedSize: item.selectedSize,
+        selectedColor: item.selectedColor,
         quantity: newQuantity,
       );
 
@@ -104,6 +105,7 @@ class _CartPageState extends State<CartPage> {
       await CustomerDb.instance.updateQuantity(
         shoeId: item.shoe.id,
         selectedSize: item.selectedSize,
+        selectedColor: item.selectedColor,
         quantity: newQuantity,
       );
 
@@ -124,6 +126,7 @@ class _CartPageState extends State<CartPage> {
     await CustomerDb.instance.removeFromCart(
       shoeId: item.shoe.id,
       selectedSize: item.selectedSize,
+      selectedColor: item.selectedColor
     );
 
     if (!mounted) return;
@@ -231,6 +234,9 @@ class _CartPageState extends State<CartPage> {
                     color: Colors.grey,
                     fontSize: 12,
                   ),
+                ),
+                Text(
+                  'Color: ${item.selectedColor}',
                 ),
 
                 const SizedBox(height: 8),

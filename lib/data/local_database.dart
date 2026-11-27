@@ -13,7 +13,6 @@ class CustomerDb {
 
   CustomerDb._init();
 
-  // DATABASE INSTANCE
   Future<Database> get database async {
     if (_database != null) return _database!;
 
@@ -21,7 +20,6 @@ class CustomerDb {
     return _database!;
   }
 
-  // INITIALIZE DATABASE
   Future<Database> _initDB(String fileName) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, fileName);
@@ -35,8 +33,9 @@ class CustomerDb {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             shoe_id INTEGER NOT NULL,
             selected_size INTEGER NOT NULL,
+            selected_color TEXT NOT NULL,
             quantity INTEGER NOT NULL DEFAULT 1,
-            UNIQUE(shoe_id, selected_size)
+            UNIQUE(shoe_id, selected_size, selected_color)
           )
         ''');
       },
@@ -58,8 +57,7 @@ class CustomerDb {
   Future<List<CartItem>> getCart() async {
     final db = await database;
 
-    final List<Map<String, dynamic>> maps =
-        await db.query('cart');
+    final maps = await db.query('cart');
 
     final List<CartItem> cartItems = [];
 
@@ -72,6 +70,7 @@ class CustomerDb {
         CartItem(
           shoe: shoe,
           selectedSize: item['selected_size'] as int,
+          selectedColor: item['selected_color'] as String,
           quantity: item['quantity'] as int,
         ),
       );
@@ -84,6 +83,7 @@ class CustomerDb {
   Future<void> addToCart({
     required int shoeId,
     required int selectedSize,
+    required String selectedColor,
     int quantity = 1,
   }) async {
     if (quantity <= 0) {
@@ -93,34 +93,50 @@ class CustomerDb {
     final db = await database;
 
     await db.rawInsert('''
-      INSERT INTO cart (shoe_id, selected_size, quantity)
-      VALUES (?, ?, ?)
-      ON CONFLICT(shoe_id, selected_size)
+      INSERT INTO cart (
+        shoe_id,
+        selected_size,
+        selected_color,
+        quantity
+      )
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(shoe_id, selected_size, selected_color)
       DO UPDATE SET quantity = quantity + excluded.quantity
-    ''', [shoeId, selectedSize, quantity]);
+    ''', [
+      shoeId,
+      selectedSize,
+      selectedColor,
+      quantity,
+    ]);
   }
 
   // UPDATE QUANTITY
   Future<void> updateQuantity({
     required int shoeId,
     required int selectedSize,
+    required String selectedColor,
     required int quantity,
   }) async {
-    final db = await database;
-
     if (quantity <= 0) {
       await removeFromCart(
         shoeId: shoeId,
         selectedSize: selectedSize,
+        selectedColor: selectedColor,
       );
       return;
     }
 
+    final db = await database;
+
     await db.update(
       'cart',
       {'quantity': quantity},
-      where: 'shoe_id = ? AND selected_size = ?',
-      whereArgs: [shoeId, selectedSize],
+      where: '''
+        shoe_id = ?
+        AND selected_size = ?
+        AND selected_color = ?
+      ''',
+      whereArgs: [shoeId, selectedSize, selectedColor],
     );
   }
 
@@ -129,24 +145,33 @@ class CustomerDb {
     required int shoeId,
     required int oldSize,
     required int newSize,
+    required String selectedColor,
   }) async {
-    final db = await database;
-
     if (oldSize == newSize) return;
+
+    final db = await database;
 
     await db.transaction((txn) async {
       final oldItem = await txn.query(
         'cart',
-        where: 'shoe_id = ? AND selected_size = ?',
-        whereArgs: [shoeId, oldSize],
+        where: '''
+          shoe_id = ?
+          AND selected_size = ?
+          AND selected_color = ?
+        ''',
+        whereArgs: [shoeId, oldSize, selectedColor],
       );
 
       if (oldItem.isEmpty) return;
 
       final existing = await txn.query(
         'cart',
-        where: 'shoe_id = ? AND selected_size = ?',
-        whereArgs: [shoeId, newSize],
+        where: '''
+          shoe_id = ?
+          AND selected_size = ?
+          AND selected_color = ?
+        ''',
+        whereArgs: [shoeId, newSize, selectedColor],
       );
 
       if (existing.isNotEmpty) {
@@ -156,21 +181,33 @@ class CustomerDb {
         await txn.update(
           'cart',
           {'quantity': newQuantity + oldQuantity},
-          where: 'shoe_id = ? AND selected_size = ?',
-          whereArgs: [shoeId, newSize],
+          where: '''
+            shoe_id = ?
+            AND selected_size = ?
+            AND selected_color = ?
+          ''',
+          whereArgs: [shoeId, newSize, selectedColor],
         );
 
         await txn.delete(
           'cart',
-          where: 'shoe_id = ? AND selected_size = ?',
-          whereArgs: [shoeId, oldSize],
+          where: '''
+            shoe_id = ?
+            AND selected_size = ?
+            AND selected_color = ?
+          ''',
+          whereArgs: [shoeId, oldSize, selectedColor],
         );
       } else {
         await txn.update(
           'cart',
           {'selected_size': newSize},
-          where: 'shoe_id = ? AND selected_size = ?',
-          whereArgs: [shoeId, oldSize],
+          where: '''
+            shoe_id = ?
+            AND selected_size = ?
+            AND selected_color = ?
+          ''',
+          whereArgs: [shoeId, oldSize, selectedColor],
         );
       }
     });
@@ -180,20 +217,24 @@ class CustomerDb {
   Future<void> removeFromCart({
     required int shoeId,
     required int selectedSize,
+    required String selectedColor,
   }) async {
     final db = await database;
 
     await db.delete(
       'cart',
-      where: 'shoe_id = ? AND selected_size = ?',
-      whereArgs: [shoeId, selectedSize],
+      where: '''
+        shoe_id = ?
+        AND selected_size = ?
+        AND selected_color = ?
+      ''',
+      whereArgs: [shoeId, selectedSize, selectedColor],
     );
   }
 
   // CLEAR CART
   Future<void> clearCart() async {
     final db = await database;
-
     await db.delete('cart');
   }
 
