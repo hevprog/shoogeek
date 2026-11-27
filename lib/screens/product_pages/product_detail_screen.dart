@@ -2,6 +2,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shoogeek/data/shoe_model.dart';
 
+import 'package:shoogeek/data/local_database.dart';
+
 class ProductDetailsScreen extends StatefulWidget {
   final Shoe shoe;
 
@@ -20,6 +22,49 @@ class _ProductDetailsScreenState
   int? selectedSize;
   String? selectedColor;
   int quantity = 1;
+
+  Future<void> addToCart() async {
+    if (selectedSize == null || selectedColor == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "Please select a size and color first.",
+          ),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await CustomerDb.instance.addToCart(
+        shoeId: widget.shoe.id,
+        selectedSize: selectedSize!,
+        quantity: quantity,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "${widget.shoe.name} added to cart!",
+          ),
+        ),
+      );
+    } catch (e, stackTrace) {
+      debugPrint("ADD TO CART ERROR: $e");
+      debugPrint("STACK TRACE: $stackTrace");
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Database error: $e"),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -426,27 +471,7 @@ class _ProductDetailsScreenState
               ),
               onPressed: shoe.stock <= 0
                   ? null
-                  : () {
-                      if (selectedSize == null ||
-                          selectedColor == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              "Please select a size and color first.",
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            "${shoe.name} added to cart!",
-                          ),
-                        ),
-                      );
-                    },
+                  : addToCart,
               child: Text(
                 shoe.stock > 0 ? "ADD TO CART" : "OUT OF STOCK",
                 style: const TextStyle(

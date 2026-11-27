@@ -4,6 +4,7 @@ import 'package:shoogeek/models/cart_item.dart';
 import 'package:shoogeek/data/shoe_data.dart';
 import 'package:shoogeek/screens/payment/payment_page.dart';
 
+import 'package:shoogeek/data/local_database.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -16,29 +17,34 @@ class _CartPageState extends State<CartPage> {
   final Color primaryColor = const Color(0xFFFF7043);
 
   // Mock cart items from ShoeData
-  late List<CartItem> cartItems;
+  List<CartItem> cartItems = [];
+  bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
+    loadCart();
+  }
 
-    cartItems = [
-      CartItem(
-        shoe: ShoeData.shoes[0],
-        selectedSize: 42,
-        quantity: 1,
-      ),
-      CartItem(
-        shoe: ShoeData.shoes[1],
-        selectedSize: 41,
-        quantity: 1,
-      ),
-      CartItem(
-        shoe: ShoeData.shoes[2],
-        selectedSize: 40,
-        quantity: 2,
-      ),
-    ];
+  Future<void> loadCart() async {
+    try {
+      final items = await CustomerDb.instance.getCart();
+
+      if (!mounted) return;
+
+      setState(() {
+        cartItems = items;
+        isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Error loading cart: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+    }
   }
 
   double get subtotal {
@@ -63,24 +69,65 @@ class _CartPageState extends State<CartPage> {
     )}';
   }
 
-  void increaseQuantity(int index) {
-    setState(() {
-      if (cartItems[index].quantity <
-          cartItems[index].shoe.stock) {
-        cartItems[index].quantity++;
-      }
-    });
+  Future<void> increaseQuantity(int index) async {
+    final item = cartItems[index];
+
+    if (item.quantity >= item.shoe.stock) return;
+
+    final newQuantity = item.quantity + 1;
+
+    try {
+      await CustomerDb.instance.updateQuantity(
+        shoeId: item.shoe.id,
+        selectedSize: item.selectedSize,
+        quantity: newQuantity,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        item.quantity = newQuantity;
+      });
+    } catch (e) {
+      debugPrint('Error increasing quantity: $e');
+    }
   }
 
-  void decreaseQuantity(int index) {
-    setState(() {
-      if (cartItems[index].quantity > 1) {
-        cartItems[index].quantity--;
-      }
-    });
+  Future<void> decreaseQuantity(int index) async {
+    final item = cartItems[index];
+
+    if (item.quantity <= 1) return;
+
+    final newQuantity = item.quantity - 1;
+
+    try {
+      await CustomerDb.instance.updateQuantity(
+        shoeId: item.shoe.id,
+        selectedSize: item.selectedSize,
+        quantity: newQuantity,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        item.quantity = newQuantity;
+      });
+    } catch (e) {
+      debugPrint('Error decreasing quantity: $e');
+    }
   }
 
-  void removeItem(int index) {
+  Future<void> removeItem(int index) async {
+  final item = cartItems[index];
+
+  try {
+    await CustomerDb.instance.removeFromCart(
+      shoeId: item.shoe.id,
+      selectedSize: item.selectedSize,
+    );
+
+    if (!mounted) return;
+
     setState(() {
       cartItems.removeAt(index);
     });
@@ -90,7 +137,10 @@ class _CartPageState extends State<CartPage> {
         content: Text('Item removed from cart'),
       ),
     );
+  } catch (e) {
+    debugPrint('Error removing item: $e');
   }
+}
 
   Widget buildCartItem(int index) {
     final item = cartItems[index];
@@ -359,9 +409,13 @@ class _CartPageState extends State<CartPage> {
         ),
       ),
 
-      body: cartItems.isEmpty
-          ? emptyCart()
-          : Column(
+      body: isLoading
+            ? const Center(
+                child: CircularProgressIndicator(),
+              )
+            : cartItems.isEmpty
+                ? emptyCart()
+                : Column(
               children: [
                 Expanded(
                   child: SingleChildScrollView(
