@@ -134,6 +134,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            
             const Text(
               'ShooGeek Admin',
               style: TextStyle(
@@ -149,14 +150,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 fontSize: 12,
               ),
             ),
-            IconButton(
-            onPressed: () => logout(context),
-            icon: const Icon(
-              Icons.logout,
-              color: Colors.deepOrange,
-            ),
-            tooltip: 'Logout',
-            ),
+            
           ],
         ),
 
@@ -168,12 +162,22 @@ class _AdminDashboardState extends State<AdminDashboard> {
               color: Colors.grey.shade200,
             ),
           ),
-          child: IconButton(
+          child: Row( children: [IconButton(
             onPressed: () {},
             icon: const Icon(
               Icons.notifications_none,
               color: Colors.black,
             ),
+          ),
+          IconButton(
+            onPressed: () => logout(context),
+            icon: const Icon(
+              Icons.logout,
+              color: Colors.deepOrange,
+            ),
+            tooltip: 'Logout',
+            ),
+          ]
           ),
         ),
       ],
