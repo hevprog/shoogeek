@@ -1,6 +1,9 @@
 
 import 'package:material_ui/material_ui.dart';
 
+
+import 'package:shoogeek/data/auth_database.dart';
+
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
 
@@ -12,6 +15,7 @@ class _SignupPageState extends State<SignupPage> {
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
   bool agreeToTerms = false;
+  bool isLoading = false;
 
   final nameController = TextEditingController();
   final emailController = TextEditingController();
@@ -77,13 +81,20 @@ class _SignupPageState extends State<SignupPage> {
     );
   }
 
-  void register() {
+ Future<void> register() async {
+    if (isLoading) return;
+
     if (nameController.text.trim().isEmpty ||
         emailController.text.trim().isEmpty ||
         phoneController.text.trim().isEmpty ||
         passwordController.text.isEmpty ||
         confirmPasswordController.text.isEmpty) {
       showMessage('Please complete all fields.');
+      return;
+    }
+
+    if (passwordController.text.length < 6) {
+      showMessage('Password must be at least 6 characters.');
       return;
     }
 
@@ -98,7 +109,36 @@ class _SignupPageState extends State<SignupPage> {
       return;
     }
 
-    showMessage('Registration UI submitted!');
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      await AuthController.signUp(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+        fullName: nameController.text.trim(),
+        phone: phoneController.text.trim(),
+      );
+
+      if (!mounted) return;
+
+      showMessage(
+        'Registration successful! Please check your email if verification is required.',
+      );
+
+    } catch (e) {
+      if (!mounted) return;
+
+      debugPrint('Registration failed: $e');
+
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
   void showMessage(String message) {
@@ -292,7 +332,7 @@ class _SignupPageState extends State<SignupPage> {
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed: register,
+                  onPressed: isLoading ? null : register,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryColor,
                     foregroundColor: Colors.white,
@@ -301,14 +341,23 @@ class _SignupPageState extends State<SignupPage> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Create Account',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 23,
+                          width: 23,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Create Account',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                )
               ),
 
               const SizedBox(height: 25),

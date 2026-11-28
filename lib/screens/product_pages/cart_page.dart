@@ -1,7 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shoogeek/models/cart_item.dart';
-import 'package:shoogeek/data/shoe_data.dart';
+
 import 'package:shoogeek/screens/payment/payment_page.dart';
 
 import 'package:shoogeek/data/local_database.dart';

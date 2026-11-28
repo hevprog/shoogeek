@@ -8,9 +8,10 @@ import 'package:shoogeek/screens/auth/auth_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite/sqflite.dart'; //For android
 import 'package:shoogeek/data/local_database.dart';
 
+import 'package:shoogeek/data/auth_database.dart';
 
 void main() async{
 
@@ -27,6 +28,7 @@ void main() async{
 
   await CustomerDb.instance.clearCart();
 
+  await AuthDatabaseconfig.initialize();
 
   runApp(const AuthScreen());
 }

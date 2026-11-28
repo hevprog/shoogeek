@@ -1,6 +1,8 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shoogeek/data/shoe_data.dart';
+import 'package:shoogeek/data/auth_database.dart';
+import 'package:shoogeek/screens/auth/login_screen.dart';
 
 class AdminDashboard extends StatefulWidget {
   const AdminDashboard({super.key});
@@ -146,6 +148,14 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 color: Colors.grey.shade600,
                 fontSize: 12,
               ),
+            ),
+            IconButton(
+            onPressed: () => logout(context),
+            icon: const Icon(
+              Icons.logout,
+              color: Colors.deepOrange,
+            ),
+            tooltip: 'Logout',
             ),
           ],
         ),
@@ -843,6 +853,28 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
+  Future<void> logout(BuildContext context) async {
+    try {
+      await AuthController.logout();
+      if (!context.mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const LoginPage(),
+        ),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Logout failed. Please try again.'),
+        ),
+      );
+      debugPrint('Logout error: $e');
+    }
+  }
+
   // MAIN BUILD
   @override
   Widget build(BuildContext context) {
@@ -866,6 +898,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             const Center(
               child: Text('Admin Profile'),
             ),
+            
           ],
         ),
       ),

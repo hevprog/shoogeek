@@ -5,8 +5,34 @@ import 'package:shoogeek/data/shoe_model.dart';
 import 'package:shoogeek/screens/product_pages/product_detail_screen.dart';
 import 'package:shoogeek/screens/product_pages/cart_page.dart';
 
+import 'package:shoogeek/data/auth_database.dart';
+import 'package:shoogeek/screens/auth/login_screen.dart';
+
+
 class ProductListScreen extends StatelessWidget {
   const ProductListScreen({super.key});
+
+  Future<void> logout(BuildContext context) async {
+    try {
+      await AuthController.logout();
+      if (!context.mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const LoginPage(),
+        ),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Logout failed. Please try again.'),
+        ),
+      );
+      debugPrint('Logout error: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +60,16 @@ class ProductListScreen extends StatelessWidget {
             const SizedBox(width: 50, ),
             Text("my cart", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),),
             IconButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => CartPage())),
-              icon: const Icon(Icons.shopping_cart, color: Colors.black,))
+            icon: const Icon(Icons.shopping_cart, color: Colors.black,)
+            ),
+            IconButton(
+            onPressed: () => logout(context),
+            icon: const Icon(
+              Icons.logout,
+              color: Colors.deepOrange,
+            ),
+            tooltip: 'Logout',
+            ),
             ]
       ),
         backgroundColor: Colors.white,
