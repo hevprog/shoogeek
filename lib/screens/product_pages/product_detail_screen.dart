@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shoogeek/data/shoe_model.dart';
 
 import 'package:shoogeek/data/local_database.dart';
+import 'package:shoogeek/data/product_database.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Shoe shoe;
@@ -22,6 +23,45 @@ class _ProductDetailsScreenState
   int? selectedSize;
   String? selectedColor;
   int quantity = 1;
+
+  late Shoe currentShoe;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    currentShoe = widget.shoe;
+    loadLatestProduct();
+  }
+  Future<void> loadLatestProduct() async {
+  try {
+    debugPrint('Loading latest product: ${widget.shoe.id}');
+
+    final products = await ProductDatabase.getProducts();
+
+    final updatedShoe = products.firstWhere(
+      (shoe) => shoe.id == widget.shoe.id,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      currentShoe = updatedShoe;
+      isLoading = false;
+    });
+
+    debugPrint('Updated stock: ${currentShoe.stock}');
+    debugPrint('Updated price: ${currentShoe.price}');
+  } catch (e) {
+    debugPrint('PRODUCT REFRESH ERROR: $e');
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+  }
+}
 
   Future<void> addToCart() async {
     if (selectedSize == null || selectedColor == null) {
@@ -69,7 +109,7 @@ class _ProductDetailsScreenState
 
   @override
   Widget build(BuildContext context) {
-    final shoe = widget.shoe;
+    final shoe = currentShoe;
 
     final discount = shoe.hasDiscount
         ? ((shoe.price - shoe.finalPrice) / shoe.price * 100)

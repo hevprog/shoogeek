@@ -37,4 +37,35 @@ class Shoe {
   double get finalPrice => discountPrice ?? price;
 
   bool get hasDiscount => discountPrice != null;
+
+  
+
+  Shoe copyWith({
+    int? stock,
+    double? price,
+    double? discountPrice,
+    bool clearDiscountPrice = false,
+  }) {
+    return Shoe(
+      id: id,
+      name: name,
+      brand: brand,
+      category: category,
+      description: description,
+      price: price ?? this.price,
+      discountPrice: clearDiscountPrice
+          ? null
+          : discountPrice ?? this.discountPrice,
+      image: image,
+      rating: rating,
+      reviewCount: reviewCount,
+      stock: stock ?? this.stock,
+      availableSizes: availableSizes,
+      colors: colors,
+      isFeatured: isFeatured,
+      isNewArrival: isNewArrival,
+    );
+  }
+
+
 }

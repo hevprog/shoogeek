@@ -12,6 +12,7 @@ import 'package:sqflite/sqflite.dart'; //For android
 import 'package:shoogeek/data/local_database.dart';
 
 import 'package:shoogeek/data/auth_database.dart';
+import 'package:shoogeek/data/product_database.dart';
 
 void main() async{
 
@@ -29,6 +30,7 @@ void main() async{
   await CustomerDb.instance.clearCart();
 
   await AuthDatabaseconfig.initialize();
+  await ProductDatabase.initializeInventory();
 
   runApp(const AuthScreen());
 }
