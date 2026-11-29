@@ -4,9 +4,10 @@ import 'package:shoogeek/data/shoe_data.dart';
 import 'package:shoogeek/screens/auth/login_screen.dart';
 
 import 'package:shoogeek/screens/admin/product_management_screen.dart';
+import 'package:shoogeek/screens/admin/order_management_screen.dart';
 
 import 'package:shoogeek/data/auth_database.dart';
-import 'package:shoogeek/data/product_database.dart';
+
 
 
 class AdminDashboard extends StatefulWidget {
@@ -344,10 +345,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
           icon: Icon(Icons.receipt_long_outlined),
           label: 'Orders',
         ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.person_outline),
-          label: 'Profile',
-        ),
       ],
     );
   }
@@ -388,8 +385,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           children: [
             buildDashboardContent(),
             const ProductManagementScreen(),
-            const Center(child: Text('Order Management')),
-            const Center(child: Text('Admin Profile')),
+            const OrderManagementScreen(),
           ],
         ),
       ),

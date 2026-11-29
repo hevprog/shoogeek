@@ -2,6 +2,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shoogeek/models/cart_item.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shoogeek/data/local_database.dart';
+
 class PaymentPage extends StatefulWidget {
   final List<CartItem> cartItems;
 
@@ -18,6 +21,7 @@ class _PaymentPageState extends State<PaymentPage> {
   final Color primaryColor = const Color(0xFFFF7043);
 
   String selectedPayment = 'Cash on Delivery';
+  bool isPlacingOrder = false;
 
   final TextEditingController nameController =
       TextEditingController(text: 'Juan Dela Cruz');
@@ -435,97 +439,140 @@ class _PaymentPageState extends State<PaymentPage> {
   }
   
   // PLACE ORDER
-  void placeOrder() {
-    if (widget.cartItems.isEmpty) return;
+  
+Future<void> placeOrder() async {
+    if (isPlacingOrder || widget.cartItems.isEmpty) return;
 
     if (nameController.text.trim().isEmpty ||
         phoneController.text.trim().isEmpty ||
         addressController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Please complete your delivery details.',
-          ),
+          content: Text('Please complete your delivery details.'),
         ),
       );
       return;
     }
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.check_circle,
-                color: Colors.green,
-                size: 75,
-              ),
+    setState(() => isPlacingOrder = true);
 
-              const SizedBox(height: 15),
+    try {
+      final supabase = Supabase.instance.client;
 
-              const Text(
-                'Order Placed!',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+      final items = widget.cartItems.map((item) {
+        return {
+          'product_id': item.shoe.id,
+          'product_name': item.shoe.name,
+          'product_image': item.shoe.image,
+          'quantity': item.quantity,
+          'selected_size': item.selectedSize,
+          'selected_color': item.selectedColor,
+        };
+      }).toList();
+
+      debugPrint('========== PLACING ORDER ==========');
+      debugPrint('Customer: ${nameController.text}');
+      debugPrint('Items: ${items.length}');
+      debugPrint('Payment: $selectedPayment');
+
+      final orderId = await supabase.rpc(
+        'place_customer_order',
+        params: {
+          'p_full_name': nameController.text.trim(),
+          'p_phone': phoneController.text.trim(),
+          'p_address': addressController.text.trim(),
+          'p_payment_method': selectedPayment,
+          'p_items': items,
+        },
+      );
+
+      debugPrint('ORDER SUCCESS! ID: $orderId');
+
+      // Clear local cart only after successful checkout.
+      await CustomerDb.instance.clearCart();
+
+      if (!mounted) return;
+
+      setState(() => isPlacingOrder = false);
+
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.check_circle,
+                  color: Colors.green,
+                  size: 75,
                 ),
-              ),
-
-              const SizedBox(height: 10),
-
-              const Text(
-                'Thank you for shopping with ShooGeek! '
-                'Your order has been placed successfully.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey,
-                  height: 1.5,
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              Text(
-                'Total: ${formatPrice(total)}',
-                style: TextStyle(
-                  color: primaryColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(dialogContext).pop();
-                    Navigator.of(context).pop(true);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                const SizedBox(height: 15),
+                const Text(
+                  'Order Placed!',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
                   ),
-                  child: const Text('Continue Shopping'),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+                const SizedBox(height: 10),
+                const Text(
+                  'Thank you for shopping with ShooGeek!',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text('Order ID: $orderId'),
+                const SizedBox(height: 12),
+                Text(
+                  'Total: ${formatPrice(total)}',
+                  style: TextStyle(
+                    color: primaryColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      Navigator.of(context).pop(true);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Continue Shopping'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    } catch (e, stackTrace) {
+      debugPrint('========== ORDER ERROR ==========');
+      debugPrint('ERROR: $e');
+      debugPrint('STACK TRACE: $stackTrace');
+
+      if (!mounted) return;
+
+      setState(() => isPlacingOrder = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to place order: $e'),
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    }
   }
+
 
   // BUILD PAYMENT PAGE
   @override
@@ -632,7 +679,7 @@ class _PaymentPageState extends State<PaymentPage> {
                       child: SizedBox(
                         height: 52,
                         child: ElevatedButton(
-                          onPressed: placeOrder,
+                          onPressed: isPlacingOrder ? null : placeOrder,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: primaryColor,
                             foregroundColor: Colors.white,
@@ -642,7 +689,15 @@ class _PaymentPageState extends State<PaymentPage> {
                                   BorderRadius.circular(13),
                             ),
                           ),
-                          child: const Text(
+                          child: isPlacingOrder ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text(
                             'Place Order',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
