@@ -68,4 +68,39 @@ class OrderDatabase {
       rethrow;
     }
   }
+  // GET CURRENT CUSTOMER'S ORDERS
+  static Future<List<Map<String, dynamic>>> getMyOrders() async {
+    try {
+      final user = supabase.auth.currentUser;
+
+      if (user == null) {
+        throw Exception('User is not logged in.');
+      }
+
+      debugPrint('========== FETCHING MY ORDERS ==========');
+      debugPrint('Customer ID: ${user.id}');
+
+      final response = await supabase
+          .from('orders')
+          .select()
+          .eq('user_id', user.id)
+          .order('created_at', ascending: false);
+
+      debugPrint('My Orders Found: ${response.length}');
+
+      for (final order in response) {
+        debugPrint(
+          'Order ID: ${order['id']} | '
+          'Status: ${order['status']} | '
+          'Total: ${order['total_amount']}',
+        );
+      }
+
+      return List<Map<String, dynamic>>.from(response);
+
+    } catch (e) {
+      debugPrint('FETCH MY ORDERS ERROR: $e');
+      rethrow;
+    }
+  }
 }

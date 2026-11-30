@@ -4,6 +4,7 @@ import 'package:shoogeek/models/cart_item.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shoogeek/data/local_database.dart';
+import 'package:shoogeek/data/auth_database.dart';
 
 class PaymentPage extends StatefulWidget {
   final List<CartItem> cartItems;
@@ -22,17 +23,16 @@ class _PaymentPageState extends State<PaymentPage> {
 
   String selectedPayment = 'Cash on Delivery';
   bool isPlacingOrder = false;
+  bool isLoadingProfile = true;
 
   final TextEditingController nameController =
-      TextEditingController(text: 'Juan Dela Cruz');
+      TextEditingController();
 
   final TextEditingController phoneController =
-      TextEditingController(text: '09123456789');
+      TextEditingController();
 
   final TextEditingController addressController =
-      TextEditingController(
-    text: '123 Main Street, Tacloban City, Leyte',
-  );
+      TextEditingController();
 
   final List<Map<String, dynamic>> paymentMethods = [
     {
@@ -60,6 +60,12 @@ class _PaymentPageState extends State<PaymentPage> {
           (item.shoe.discountPrice ?? item.shoe.price) *
               item.quantity,
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadCustomerProfile();
   }
 
   double get shippingFee {
@@ -97,6 +103,32 @@ class _PaymentPageState extends State<PaymentPage> {
         ?trailing,
       ],
     );
+  }
+
+  Future<void> loadCustomerProfile() async {
+    try {
+      final profile = await DatabaseController.getProfile();
+
+      if (!mounted) return;
+
+      if (profile != null) {
+        setState(() {
+          nameController.text =
+              profile['full_name']?.toString() ?? '';
+
+          phoneController.text =
+              profile['phone']?.toString() ?? '';
+        });
+      }
+    } catch (e) {
+      debugPrint('Failed to load customer profile: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingProfile = false;
+        });
+      }
+    }
   }
 
   Widget buildTextField({

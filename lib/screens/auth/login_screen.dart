@@ -23,14 +23,12 @@ class _LoginPageState extends State<LoginPage> {
   bool isLoading = false;
 
   bool isGoogleLoading = false;
-  bool _googleSignInPending = false;
 
   StreamSubscription<AuthState>? _authSubscription;
 
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
-  @override
  bool _handlingGoogleAuth = false;
 
 @override
@@ -143,13 +141,9 @@ Future<void> login() async {
     });
 
     try {
-      _googleSignInPending = true;
-
       await AuthController.loginWithGoogle();
 
     } catch (e) {
-      _googleSignInPending = false;
-
       debugPrint('Google login error: $e');
 
       if (mounted) {

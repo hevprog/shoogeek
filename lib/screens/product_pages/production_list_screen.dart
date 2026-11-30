@@ -4,6 +4,7 @@ import 'package:shoogeek/data/shoe_data.dart';
 import 'package:shoogeek/data/shoe_model.dart';
 import 'package:shoogeek/screens/product_pages/product_detail_screen.dart';
 import 'package:shoogeek/screens/product_pages/cart_page.dart';
+import 'package:shoogeek/screens/product_pages/profile_page.dart';
 
 import 'package:shoogeek/data/auth_database.dart';
 import 'package:shoogeek/screens/auth/login_screen.dart';
@@ -62,13 +63,31 @@ class ProductListScreen extends StatelessWidget {
             IconButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => CartPage())),
             icon: const Icon(Icons.shopping_cart, color: Colors.black,)
             ),
+            // PROFILE BUTTON
             IconButton(
-            onPressed: () => logout(context),
-            icon: const Icon(
-              Icons.logout,
-              color: Colors.deepOrange,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ProfileScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(
+                Icons.person_outline,
+                color: Colors.deepOrange,
+              ),
+              tooltip: 'My Profile',
             ),
-            tooltip: 'Logout',
+
+            // LOGOUT BUTTON
+            IconButton(
+              onPressed: () => logout(context),
+              icon: const Icon(
+                Icons.logout,
+                color: Colors.deepOrange,
+              ),
+              tooltip: 'Logout',
             ),
             ]
       ),

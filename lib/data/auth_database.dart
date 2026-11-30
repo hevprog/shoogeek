@@ -112,4 +112,24 @@ class DatabaseController {
 
     return response?['role'] as String?;
   }
+
+  // UPDATE CURRENT USER PROFILE
+static Future<void> updateProfile({
+    required String fullName,
+    required String phone,
+  }) async {
+    final user = supabase.auth.currentUser;
+
+    if (user == null) {
+      throw Exception('User is not logged in.');
+    }
+
+    await supabase
+        .from('profiles')
+        .update({
+          'full_name': fullName,
+          'phone': phone,
+        })
+        .eq('id', user.id);
+  }
 }
