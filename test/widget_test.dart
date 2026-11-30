@@ -8,7 +8,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:shoogeek/main.dart';
 import 'package:shoogeek/screens/auth/auth_screen.dart';
 
 void main() {

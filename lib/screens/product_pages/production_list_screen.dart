@@ -1,22 +1,30 @@
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:shoogeek/data/shoe_data.dart';
-import 'package:shoogeek/data/shoe_model.dart';
-import 'package:shoogeek/screens/product_pages/product_detail_screen.dart';
+
 import 'package:shoogeek/screens/product_pages/cart_page.dart';
 import 'package:shoogeek/screens/product_pages/profile_page.dart';
-
 import 'package:shoogeek/data/auth_database.dart';
 import 'package:shoogeek/screens/auth/login_screen.dart';
+import 'package:shoogeek/data/shoe_model.dart';
 
+import 'package:shoogeek/screens/product_pages/home_header.dart';
+import 'package:shoogeek/screens/product_pages/shoe_product_card.dart';
 
 class ProductListScreen extends StatelessWidget {
   const ProductListScreen({super.key});
 
+  static const Color primary = Color(0xFFFF5722);
+  static const Color background = Color(0xFFF7F8FA);
+  static const Color dark = Color(0xFF191919);
+
   Future<void> logout(BuildContext context) async {
     try {
       await AuthController.logout();
+
       if (!context.mounted) return;
+
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
@@ -26,11 +34,13 @@ class ProductListScreen extends StatelessWidget {
       );
     } catch (e) {
       if (!context.mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Logout failed. Please try again.'),
         ),
       );
+
       debugPrint('Logout error: $e');
     }
   }
@@ -40,162 +50,129 @@ class ProductListScreen extends StatelessWidget {
     final shoes = ShoeData.shoes;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(
-            Icons.directions_run_rounded,
-            color: Colors.deepOrange,
-            size: 30,
-            ),
-            const SizedBox(width: 10),
-            const Text(
-            "Shoogeek",
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.5,
-              color: Colors.black,
-            ),
-            ),
-            const SizedBox(width: 50, ),
-            Text("my cart", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black),),
-            IconButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => CartPage())),
-            icon: const Icon(Icons.shopping_cart, color: Colors.black,)
-            ),
-            // PROFILE BUTTON
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ProfileScreen(),
-                  ),
-                );
-              },
-              icon: const Icon(
-                Icons.person_outline,
-                color: Colors.deepOrange,
-              ),
-              tooltip: 'My Profile',
-            ),
+      backgroundColor: background,
 
-            // LOGOUT BUTTON
-            IconButton(
-              onPressed: () => logout(context),
-              icon: const Icon(
-                Icons.logout,
-                color: Colors.deepOrange,
-              ),
-              tooltip: 'Logout',
-            ),
-            ]
-      ),
+      appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
-      ),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: shoes.length,
-        gridDelegate:
-            const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 15,
-          mainAxisSpacing: 12,
-          childAspectRatio: 0.65,
-        ),
-        itemBuilder: (context, index) {
-          final Shoe shoe = shoes[index];
+        automaticallyImplyLeading: false,
 
-          return GestureDetector(
-            onTap: () {
+        title: Row(
+          children: [
+            const Icon(
+              Icons.directions_run_rounded,
+              color: primary,
+              size: 30,
+            ),
+            const SizedBox(width: 8),
+            const Text(
+              'Shoogeek',
+              style: TextStyle(
+                fontSize: 23,
+                fontWeight: FontWeight.w900,
+                color: dark,
+                letterSpacing: -0.8,
+              ),
+            ),
+          ],
+        ),
+
+        actions: [
+          IconButton(
+            tooltip: 'Shopping Cart',
+            onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      ProductDetailsScreen(shoe: shoe),
+                  builder: (context) => CartPage(),
                 ),
               );
             },
-            child: Card(
-              elevation: 1,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      color: const Color(0xFFF5F5F5),
-                      child: Image.network(
-                        shoe.image,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) =>
-                            const Icon(Icons.image),
-                      ),
-                    ),
-                  ),
+            icon: const Icon(
+              Icons.shopping_bag_outlined,
+              color: dark,
+            ),
+          ),
 
-                  Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          shoe.brand,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          shoe.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          "₱${shoe.finalPrice.toStringAsFixed(2)}",
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.star,
-                              color: Colors.amber,
-                              size: 15,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              shoe.rating.toString(),
-                              style: const TextStyle(
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+          IconButton(
+            tooltip: 'My Profile',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProfileScreen(),
+                ),
+              );
+            },
+            icon: const Icon(
+              Icons.person_outline_rounded,
+              color: dark,
+            ),
+          ),
+
+          PopupMenuButton<String>(
+            icon: const Icon(
+              Icons.more_vert,
+              color: dark,
+            ),
+            onSelected: (value) {
+              if (value == 'logout') {
+                logout(context);
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    Icon(Icons.logout, color: primary),
+                    SizedBox(width: 10),
+                    Text('Logout'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(width: 5),
+        ],
+      ),
+
+      body: CustomScrollView(
+        slivers: [
+          // PART 2 GOES HERE
+          HomeHeader(productCount: shoes.length),
+          
+
+          // PART 3 GOES HERE
+          
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 25),
+
+              sliver: SliverGrid(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final Shoe shoe = shoes[index];
+
+                    return ShoeProductCard(
+                      shoe: shoe,
+                    );
+                  },
+                  childCount: shoes.length,
+                ),
+
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 14,
+                  childAspectRatio: 0.66,
+                ),
               ),
             ),
-          );
-        },
+
+        ],
       ),
     );
   }
