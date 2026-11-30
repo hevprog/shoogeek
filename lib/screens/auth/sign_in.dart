@@ -362,54 +362,6 @@ class _SignupPageState extends State<SignupPage> {
 
               const SizedBox(height: 25),
 
-              // // Divider
-              // const Row(
-              //   children: [
-              //     Expanded(child: Divider()),
-              //     Padding(
-              //       padding: EdgeInsets.symmetric(horizontal: 12),
-              //       child: Text(
-              //         'OR SIGN UP WITH',
-              //         style: TextStyle(
-              //           fontSize: 11,
-              //           color: Colors.grey,
-              //         ),
-              //       ),
-              //     ),
-              //     Expanded(child: Divider()),
-              //   ],
-              // ),
-
-              //const SizedBox(height: 20),
-
-              // // Google Button
-              // SizedBox(
-              //   width: double.infinity,
-              //   height: 52,
-              //   child: OutlinedButton.icon(
-              //     onPressed: () {},
-              //     icon: const Icon(
-              //       Icons.g_mobiledata,
-              //       size: 30,
-              //       color: Colors.red,
-              //     ),
-              //     label: const Text(
-              //       'Continue with Google',
-              //       style: TextStyle(
-              //         color: Colors.black87,
-              //         fontWeight: FontWeight.w600,
-              //       ),
-              //     ),
-              //     style: OutlinedButton.styleFrom(
-              //       side: const BorderSide(
-              //         color: Color(0xFFE5E5E5),
-              //       ),
-              //       shape: RoundedRectangleBorder(
-              //         borderRadius: BorderRadius.circular(14),
-              //       ),
-              //     ),
-              //   ),
-              // ),
 
               const SizedBox(height: 25),
 
