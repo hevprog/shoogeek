@@ -116,7 +116,7 @@ class ProductListScreen extends StatelessWidget {
                       child: Image.network(
                         shoe.image,
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) =>
+                        errorBuilder: (_, _, _) =>
                             const Icon(Icons.image),
                       ),
                     ),

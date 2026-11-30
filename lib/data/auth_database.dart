@@ -1,5 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:flutter/foundation.dart';
+
+
 class AuthDatabaseconfig {
   static Future<void> initialize() async {
     await Supabase.initialize(
@@ -47,6 +50,25 @@ class AuthController {
   static Future<void> logout() async {
     await supabase.auth.signOut();
   }
+
+  
+  //Google login
+  static Future<void> loginWithGoogle() async {
+    final launched = await supabase.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: kIsWeb
+          ? null
+          : 'com.shoogeek://login-callback/',
+      authScreenLaunchMode: kIsWeb
+          ? LaunchMode.platformDefault
+          : LaunchMode.externalApplication,
+    );
+
+    if (!launched) {
+      throw Exception('Could not launch Google Sign-In');
+    }
+  }
+  
 }
 
 class DatabaseController {

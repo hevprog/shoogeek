@@ -6,6 +6,8 @@ import 'package:shoogeek/screens/auth/sign_in.dart';
 
 import 'package:shoogeek/screens/admin/admin_dashboard.dart';
 
+import 'dart:async';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 
 class LoginPage extends StatefulWidget {
@@ -20,11 +22,42 @@ class _LoginPageState extends State<LoginPage> {
   bool rememberMe = false;
   bool isLoading = false;
 
+  bool isGoogleLoading = false;
+  bool _googleSignInPending = false;
+
+  StreamSubscription<AuthState>? _authSubscription;
+
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
   @override
+ bool _handlingGoogleAuth = false;
+
+@override
+void initState() {
+    super.initState();
+
+    _authSubscription = Supabase.instance.client.auth
+        .onAuthStateChange
+        .listen((data) async {
+
+      debugPrint('AUTH EVENT: ${data.event}');
+
+      if ((data.event == AuthChangeEvent.signedIn ||
+          data.event == AuthChangeEvent.initialSession) &&
+          data.session != null &&
+          !_handlingGoogleAuth) {
+
+        _handlingGoogleAuth = true;
+
+        await completeGoogleLogin();
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    _authSubscription?.cancel();
     emailController.dispose();
     passwordController.dispose();
     super.dispose();
@@ -98,6 +131,82 @@ Future<void> login() async {
         setState(() {
           isLoading = false;
         });
+      }
+    }
+  }
+
+  Future<void> googleLogin() async {
+    if (isGoogleLoading) return;
+
+    setState(() {
+      isGoogleLoading = true;
+    });
+
+    try {
+      _googleSignInPending = true;
+
+      await AuthController.loginWithGoogle();
+
+    } catch (e) {
+      _googleSignInPending = false;
+
+      debugPrint('Google login error: $e');
+
+      if (mounted) {
+        showMessage('Google Sign-In failed. Please try again.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isGoogleLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> completeGoogleLogin() async {
+    try {
+      String? role;
+
+      try {
+        role = await DatabaseController.getUserRole();
+      } catch (e) {
+        await AuthController.logout();
+        rethrow;
+      }
+
+      if (!mounted) return;
+
+      if (role == 'admin') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const AdminDashboard(),
+          ),
+        );
+      } else if (role == 'customer') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const ProductListScreen(),
+          ),
+        );
+      } else {
+        await AuthController.logout();
+
+        if (!mounted) return;
+
+        showMessage(
+          'Access denied. Your account has no valid role.',
+        );
+      }
+    } catch (e) {
+      debugPrint('Google authentication error: $e');
+
+      if (mounted) {
+        showMessage(
+          'Unable to verify your account. Please try again.',
+        );
       }
     }
   }
@@ -354,15 +463,25 @@ Future<void> login() async {
                   width: double.infinity,
                   height: 53,
                   child: OutlinedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.g_mobiledata,
-                      size: 30,
-                      color: Colors.red,
-                    ),
-                    label: const Text(
-                      'Continue with Google',
-                      style: TextStyle(
+                    onPressed: isGoogleLoading ? null : googleLogin,
+                    icon: isGoogleLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.g_mobiledata,
+                            size: 30,
+                            color: Colors.red,
+                          ),
+                    label: Text(
+                      isGoogleLoading
+                          ? 'Connecting to Google...'
+                          : 'Continue with Google',
+                      style: const TextStyle(
                         color: Colors.black87,
                         fontWeight: FontWeight.w600,
                       ),
@@ -373,7 +492,7 @@ Future<void> login() async {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                  ),
+                  )
                 ),
 
                 const SizedBox(height: 30),
