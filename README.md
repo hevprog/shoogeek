@@ -1,17 +1,17 @@
-# shoogeek
+#### Shoogeek
+A flutter E-commerce demo.
+Shoogeek is a dedicated shoe store selling different kind of shoes, 
+This is not for commercial use and is made in compliance to the requirements of Mobile programming 2
 
-A new Flutter project.
+## About this project
+This section is divided into explaining its architecture and features.
 
-## Getting Started
+# RBAC
+This platform features RBAC or Role based access control to provide dedicated platform to two roles (admin) and (customers), all in the client application
+through the log in page.
 
-This project is a starting point for a Flutter application.
+# A Web application
+Shoogeek is made for both Web and Android, the release apk will be downloadable for android.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+# Supabase database + google auth
+This project employs the use of google sign in service to the customers, sign in in just a tap of a button
