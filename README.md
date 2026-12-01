@@ -11,7 +11,7 @@ This platform features RBAC or Role based access control to provide dedicated pl
 through the log in page.
 
 # A Web application
-Shoogeek is made for both Web and Android, the release apk will be downloadable for android.
+Shoogeek is made for both Web and Android, the release apk for android will be downloadable.
 
 # Supabase database + google auth
 This project employs the use of google sign in service to the customers, sign in in just a tap of a button
