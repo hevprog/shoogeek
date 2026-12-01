@@ -1,4 +1,4 @@
-#### Shoogeek
+### Shoogeek
 A flutter E-commerce demo.
 Shoogeek is a dedicated shoe store selling different kind of shoes, 
 This is not for commercial use and is made in compliance to the requirements of Mobile programming 2
